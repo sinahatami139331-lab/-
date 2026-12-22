@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ماشین حساب حرفه‌ای چهاربرگ</title>
+<title>ماشین حساب چهاربرگ</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -17,331 +17,367 @@ body{
  background:#1b382b;padding:20px;
  border-radius:20px;
 }
-h1{text-align:center;color:#f5cf54}
-h2{text-align:center}
-.team{
- background:#294b39;
- padding:15px;margin:15px 0;
- border-radius:14px;
+h1,h2{text-align:center;color:#f5cf54}
+.box{
+ background:#294b39;padding:15px;
+ border-radius:13px;margin:12px 0;
 }
-input{
+input,select{
  width:100%;padding:12px;
- margin:6px 0;border:0;
+ margin:7px 0;border:0;
  border-radius:9px;font-size:16px;
  text-align:center;
 }
-input[type=checkbox]{
- width:22px;height:22px;
- vertical-align:middle;
-}
 button{
- padding:12px;border:0;
- border-radius:10px;
- background:#e9bd42;
- color:#172419;font-size:16px;
- margin:5px;cursor:pointer;
+ border:0;border-radius:10px;
+ padding:12px;margin:5px;
+ background:#e9bd42;color:#172419;
+ font-size:15px;cursor:pointer;
 }
-.main{width:100%;font-weight:bold}
+.full{width:100%}
+.gray{background:#52735f;color:white}
 .red{background:#c94c4c;color:white}
-.green{background:#4a9361;color:white}
+.green{color:#8df5a4}
 .progress{
- height:13px;background:#45614e;
+ height:12px;background:#45614e;
  border-radius:20px;overflow:hidden;
- margin:10px 0;
 }
 .fill{
  height:100%;background:#e9bd42;
- transition:.3s;
-}
-.result{
- background:#10251c;
- padding:15px;border-radius:12px;
- margin:12px 0;text-align:center;
+ transition:width .3s;
 }
 .history{
- background:#294b39;
- padding:13px;border-radius:12px;
- margin:10px 0;
+ background:#294b39;padding:13px;
+ border-radius:12px;margin:10px 0;
 }
-label{display:block;margin-top:12px}
-hr{border-color:#45614e;margin:20px 0}
-.small{color:#c5d5c9;font-size:13px}
+.small{font-size:12px;color:#c5d5c9}
+.hidden{display:none}
 </style>
 </head>
-
 <body>
+
 <div class="container">
 
-<h1>🃏 چهاربرگ حرفه‌ای</h1>
-<p style="text-align:center">ماشین حساب امتیاز بازی تیمی</p>
+<h1>🃏 چهاربرگ</h1>
+<p style="text-align:center">ماشین حساب حرفه‌ای بازی پاسور</p>
 
-<h2>👥 نام تیم‌ها</h2>
+<div id="setup">
+ <h2>شروع بازی جدید</h2>
 
-<div class="team">
-<label>🟡 نام تیم اول</label>
-<input id="name1" value="تیم اول"
-oninput="updateNames()">
+ <div class="box">
+  <label>نوع بازی:</label>
+  <select id="mode" onchange="changeMode()">
+   <option value="individual">انفرادی</option>
+   <option value="team">تیمی (دو تیم)</option>
+  </select>
 
-<label>🟢 نام تیم دوم</label>
-<input id="name2" value="تیم دوم"
-oninput="updateNames()">
+  <div id="countBox">
+   <label>تعداد بازیکنان:</label>
+   <select id="count">
+    <option value="2">۲ بازیکن</option>
+    <option value="3">۳ بازیکن</option>
+    <option value="4">۴ بازیکن</option>
+   </select>
+  </div>
+
+  <div id="nameInputs"></div>
+
+  <button class="full" onclick="startGame()">
+   شروع بازی 🚀
+  </button>
+ </div>
 </div>
 
-<h2>🏆 امتیاز کل بازی</h2>
-<div id="totals"></div>
+<div id="game" class="hidden">
 
-<div class="result">
-<h2 id="winner">بازی شروع نشده</h2>
-<p id="roundCount">تعداد دست‌ها: ۰</p>
+ <div class="box">
+  <h2>🏆 امتیاز کل</h2>
+  <div id="totals"></div>
+ </div>
+
+ <h2>ثبت دست جدید</h2>
+ <p class="small" style="text-align:center">
+ امتیاز کارت‌ها را بدون سور وارد کن. هر سور ۵ امتیاز است.
+ </p>
+
+ <div id="scoreInputs"></div>
+
+ <div class="box">
+  <h3 style="text-align:center">مجموع این دست</h3>
+  <h1 id="roundTotal">۰</h1>
+  <p id="validation" style="text-align:center">
+   امتیازها را وارد کن.
+  </p>
+ </div>
+
+ <button class="full" onclick="addRound()">
+  ثبت دست جدید +
+ </button>
+
+ <h2>📜 تاریخچه بازی</h2>
+ <div id="history"></div>
+
+ <button class="full gray" onclick="backToSetup()">
+  تغییر بازیکنان و نوع بازی
+ </button>
+
+ <button class="full red" onclick="resetGame()">
+  پاک کردن کل بازی
+ </button>
+
 </div>
-
-<hr>
-
-<h2>📝 ثبت دست جدید</h2>
-
-<div class="team">
-<h2 id="title1">🟡 تیم اول</h2>
-
-<label>تعداد سور (هر سور ۵ امتیاز)</label>
-<input type="number" min="0" id="sur1" value="0">
-
-<label>تعداد ۱۰ خشت (هرکدام ۳ امتیاز)</label>
-<input type="number" min="0" id="diamond1" value="0">
-
-<label>تعداد ۲ خاج (هرکدام ۲ امتیاز)</label>
-<input type="number" min="0" id="club1" value="0">
-
-<label>تعداد آس (هرکدام ۱ امتیاز)</label>
-<input type="number" min="0" id="ace1" value="0">
-
-<label>تعداد سرباز (هرکدام ۱ امتیاز)</label>
-<input type="number" min="0" id="jack1" value="0">
-
-<label>
-<input type="checkbox" id="seven1">
- هفت‌خاج (۷ امتیاز)
-</label>
-
-<div class="result">
-امتیاز این دست:
-<h2 id="scoreShow1">۰</h2>
-</div>
-</div>
-
-<div class="team">
-<h2 id="title2">🟢 تیم دوم</h2>
-
-<label>تعداد سور (هر سور ۵ امتیاز)</label>
-<input type="number" min="0" id="sur2" value="0">
-
-<label>تعداد ۱۰ خشت (هرکدام ۳ امتیاز)</label>
-<input type="number" min="0" id="diamond2" value="0">
-
-<label>تعداد ۲ خاج (هرکدام ۲ امتیاز)</label>
-<input type="number" min="0" id="club2" value="0">
-
-<label>تعداد آس (هرکدام ۱ امتیاز)</label>
-<input type="number" min="0" id="ace2" value="0">
-
-<label>تعداد سرباز (هرکدام ۱ امتیاز)</label>
-<input type="number" min="0" id="jack2" value="0">
-
-<label>
-<input type="checkbox" id="seven2">
- هفت‌خاج (۷ امتیاز)
-</label>
-
-<div class="result">
-امتیاز این دست:
-<h2 id="scoreShow2">۰</h2>
-</div>
-</div>
-
-<div class="result">
-<h2>جمع امتیاز این دست</h2>
-<h1 id="roundTotal">۰ از ۲۰</h1>
-<p id="roundStatus">امتیازها را وارد کن</p>
-</div>
-
-<button class="main" onclick="addRound()">
-➕ ثبت دست جدید
-</button>
-
-<hr>
-
-<h2>📜 تاریخچه بازی</h2>
-<div id="history">هنوز دستی ثبت نشده</div>
-
-<button class="main green" onclick="undo()">
-↩️ حذف آخرین دست
-</button>
-
-<button class="main red" onclick="resetGame()">
-🗑️ پاک کردن کل بازی
-</button>
-
 </div>
 
 <script>
+let players=[];
 let rounds=[];
-let names=["تیم اول","تیم دوم"];
+let mode="individual";
+let finished=false;
 
-const fields=["sur","diamond","club","ace","jack"];
-
-function get(id){
- return document.getElementById(id);
+function changeMode(){
+ mode=document.getElementById("mode").value;
+ document.getElementById("countBox").style.display=
+ mode==="team"?"none":"block";
+ makeNames();
 }
 
-function updateNames(){
- names=[
- get("name1").value || "تیم اول",
- get("name2").value || "تیم دوم"
- ];
- get("title1").innerText="🟡 "+names[0];
- get("title2").innerText="🟢 "+names[1];
- render();
+function makeNames(){
+ let n=mode==="team"?2:
+ Number(document.getElementById("count").value);
+
+ let old=document.querySelectorAll(".playerName");
+ let previous=Array.from(old).map(x=>x.value);
+
+ document.getElementById("nameInputs").innerHTML=
+ Array.from({length:n},(_,i)=>`
+ <label>${mode==="team"?"نام تیم":"نام بازیکن"} ${i+1}</label>
+ <input class="playerName"
+ value="${previous[i] || (mode==="team"?"تیم ":"بازیکن ")+(i+1)}">
+ `).join("");
 }
 
-function readScore(i){
- let score=0;
- let details={};
+document.getElementById("count").addEventListener("change",makeNames);
 
- fields.forEach(f=>{
-  let el=get(f+(i+1));
-  let n=Number(el.value);
+function startGame(){
+ let inputs=document.querySelectorAll(".playerName");
+ players=Array.from(inputs).map(x=>x.value.trim());
 
-  if(el.value==="" || !Number.isInteger(n) || n<0){
-   throw new Error("تعداد کارت‌ها باید عدد صحیح و غیرمنفی باشد.");
+ if(players.some(x=>!x)){
+  alert("نام همه بازیکنان یا تیم‌ها را وارد کن.");
+  return;
+ }
+
+ rounds=[];
+ finished=false;
+
+ document.getElementById("setup").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+
+ makeScoreInputs();
+ update();
+}
+
+function makeScoreInputs(){
+ document.getElementById("scoreInputs").innerHTML=
+ players.map((name,i)=>`
+ <div class="box">
+  <h3>${name}</h3>
+  <label>امتیاز کارت‌ها (بدون سور)</label>
+  <input type="number" min="0" step="1"
+   id="points${i}" value="0">
+
+  <label>تعداد سورها</label>
+  <input type="number" min="0" step="1"
+   id="surs${i}" value="0">
+  <p class="small">هر سور = ۵ امتیاز</p>
+ </div>
+ `).join("");
+}
+
+function getRoundScores(){
+ return players.map((name,i)=>{
+  let points=Number(document.getElementById("points"+i).value);
+  let surs=Number(document.getElementById("surs"+i).value);
+
+  if(!Number.isInteger(points)||!Number.isInteger(surs)||
+     points<0||surs<0){
+   return null;
   }
 
-  details[f]=n;
-
-  if(f==="sur") score+=n*5;
-  if(f==="diamond") score+=n*3;
-  if(f==="club") score+=n*2;
-  if(f==="ace" || f==="jack") score+=n;
+  return {
+   points,
+   surs,
+   total:points+surs*5
+  };
  });
+}
 
- details.seven=get("seven"+(i+1)).checked;
- if(details.seven) score+=7;
+function preview(){
+ let data=getRoundScores();
 
- return {score,details};
+ if(data.some(x=>x===null)){
+  document.getElementById("roundTotal").innerText="نامعتبر";
+  return;
+ }
+
+ let total=data.reduce((s,x)=>s+x.total,0);
+ let hasSur=data.some(x=>x.surs>0);
+
+ document.getElementById("roundTotal").innerText=
+ total+" امتیاز";
+
+ let valid=hasSur?
+ (total>=10&&total<=20):
+ (total===20);
+
+ document.getElementById("validation").innerText=
+ valid?"✅ مجموع این دست قابل ثبت است":
+ hasSur?
+ "❌ با سور، مجموع باید بین ۱۰ تا ۲۰ باشد":
+ "❌ بدون سور، مجموع باید دقیقاً ۲۰ باشد";
+
+ document.getElementById("validation").style.color=
+ valid?"#8df5a4":"#ff8585";
 }
 
 function addRound(){
- try{
-  let a=readScore(0);
-  let b=readScore(1);
-
-  let total=a.score+b.score;
-
-  if(total!==20){
-   if(!confirm(
-    "مجموع این دست "+total+" شده است، نه ۲۰. آیا ثبت شود؟"
-   ))return;
-  }
-
-  rounds.push({
-   a:a.score,
-   b:b.score,
-   da:a.details,
-   db:b.details
-  });
-
-  fields.forEach(f=>{
-   get(f+"1").value=0;
-   get(f+"2").value=0;
-  });
-
-  get("seven1").checked=false;
-  get("seven2").checked=false;
-
-  render();
- }catch(e){
-  alert(e.message);
+ if(finished){
+  alert("بازی تمام شده است!");
+  return;
  }
+
+ let data=getRoundScores();
+
+ if(data.some(x=>x===null)){
+  alert("لطفاً امتیازهای معتبر و غیرمنفی وارد کن.");
+  return;
+ }
+
+ let total=data.reduce((s,x)=>s+x.total,0);
+ let hasSur=data.some(x=>x.surs>0);
+
+ if(!hasSur&&total!==20){
+  alert("بدون سور، مجموع دست حتماً باید ۲۰ باشد!");
+  return;
+ }
+
+ if(hasSur&&(total<10||total>20)){
+  alert("با سور، مجموع دست باید بین ۱۰ و ۲۰ باشد!");
+  return;
+ }
+
+ rounds.push(data);
+ makeScoreInputs();
+ update();
 }
 
-function render(){
- let t1=rounds.reduce((s,r)=>s+r.a,0);
- let t2=rounds.reduce((s,r)=>s+r.b,0);
+function getTotals(){
+ return players.map((name,i)=>
+ rounds.reduce((sum,r)=>sum+r[i].total,0)
+ );
+}
 
- get("totals").innerHTML=`
- <div class="team">
- <h3>🟡 ${names[0]}: ${t1} از ۶۰</h3>
- <div class="progress">
- <div class="fill" style="width:${Math.min(100,t1/60*100)}%"></div>
- </div>
- <h3>🟢 ${names[1]}: ${t2} از ۶۰</h3>
- <div class="progress">
- <div class="fill" style="width:${Math.min(100,t2/60*100)}%"></div>
- </div>
- </div>`;
+function update(){
+ let totals=getTotals();
 
- if(t1>=60 && t2>=60){
-  get("winner").innerText="🏆 هر دو تیم به ۶۰ رسیدند!";
- }else if(t1>=60){
-  get("winner").innerText="🏆 "+names[0]+" برنده شد!";
- }else if(t2>=60){
-  get("winner").innerText="🏆 "+names[1]+" برنده شد!";
- }else{
-  get("winner").innerText="🎮 بازی ادامه دارد";
+ document.getElementById("totals").innerHTML=
+ players.map((name,i)=>`
+ <div style="margin:15px 0">
+  <b>${name}</b>
+  <h2>${totals[i]} از ۶۰</h2>
+  <div class="progress">
+   <div class="fill"
+   style="width:${Math.min(totals[i]/60*100,100)}%">
+   </div>
+  </div>
+ </div>
+ `).join("");
+
+ let winners=totals.map((v,i)=>v>=60?players[i]:null)
+ .filter(x=>x!==null);
+
+ if(winners.length){
+  finished=true;
+  alert(winners.length===1?
+   "🏆 "+winners[0]+" برنده شد!":
+   "🏆 هر دو طرف به ۶۰ رسیدند!");
  }
 
- get("roundCount").innerText="تعداد دست‌ها: "+rounds.length;
-
- get("history").innerHTML=rounds.map((r,i)=>`
+ document.getElementById("history").innerHTML=
+ rounds.map((r,i)=>`
  <div class="history">
- <h3>دست شماره ${i+1}</h3>
- <p>${names[0]}: ${r.a} امتیاز</p>
- <p>${names[1]}: ${r.b} امتیاز</p>
- <b>جمع دست: ${r.a+r.b} از ۲۰</b>
- <br>
- <button class="red" onclick="deleteRound(${i})">
- حذف این دست
- </button>
+  <b>دست شماره ${i+1}</b>
+  ${r.map((x,j)=>`
+   <p>${players[j]}: ${x.points} + (${x.surs} سور × ۵)
+   = <b>${x.total}</b></p>
+  `).join("")}
+  <b>مجموع دست: ${r.reduce((s,x)=>s+x.total,0)}</b>
+  <br>
+  <button class="gray" onclick="editRound(${i})">ویرایش</button>
+  <button class="red" onclick="deleteRound(${i})">حذف</button>
  </div>
- `).reverse().join("") || "هنوز دستی ثبت نشده";
-
- updatePreview();
+ `).reverse().join("")||"هنوز دستی ثبت نشده است.";
 }
 
-function updatePreview(){
- try{
-  let a=readScore(0).score;
-  let b=readScore(1).score;
-  get("scoreShow1").innerText=a;
-  get("scoreShow2").innerText=b;
-  get("roundTotal").innerText=(a+b)+" از ۲۰";
-  get("roundStatus").innerText=
-   a+b===20?"✅ مجموع دست درست است":"⚠️ مجموع دست باید ۲۰ باشد";
- }catch(e){}
+function editRound(i){
+ let r=rounds[i];
+
+ r.forEach((x,j)=>{
+  let p=prompt("امتیاز کارت‌های "+players[j],x.points);
+  if(p===null)return;
+  let s=prompt("تعداد سورهای "+players[j],x.surs);
+  if(s===null)return;
+  if(!/^\d+$/.test(p)||!/^\d+$/.test(s)){
+   alert("عدد نامعتبر است");
+   return;
+  }
+  r[j]={points:Number(p),surs:Number(s),
+   total:Number(p)+Number(s)*5};
+ });
+
+ let total=r.reduce((sum,x)=>sum+x.total,0);
+ let hasSur=r.some(x=>x.surs>0);
+
+ if((hasSur&&(total<10||total>20))||
+    (!hasSur&&total!==20)){
+  alert("این دست با قوانین بازی مطابقت ندارد.");
+  rounds.splice(i,1);
+ } 
+ finished=false;
+ update();
 }
 
 function deleteRound(i){
  if(!confirm("این دست حذف شود؟"))return;
  rounds.splice(i,1);
- render();
-}
-
-function undo(){
- if(rounds.length===0)return;
- rounds.pop();
- render();
+ finished=false;
+ update();
 }
 
 function resetGame(){
- if(!confirm("کل بازی پاک شود؟"))return;
+ if(!confirm("تمام اطلاعات بازی پاک شود؟"))return;
  rounds=[];
- render();
+ finished=false;
+ makeScoreInputs();
+ update();
 }
 
-document.querySelectorAll('input').forEach(el=>{
- el.addEventListener("input",updatePreview);
- el.addEventListener("change",updatePreview);
-});
+function backToSetup(){
+ if(!confirm("با برگشت به تنظیمات، اطلاعات بازی پاک می‌شود. ادامه؟"))return;
+ rounds=[];
+ finished=false;
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("setup").classList.remove("hidden");
+}
 
-render();
+changeMode();
+
+document.addEventListener("input",e=>{
+ if(e.target.id.startsWith("points")||
+    e.target.id.startsWith("surs")){
+  preview();
+ }
+});
 </script>
 </body>
 </html>
