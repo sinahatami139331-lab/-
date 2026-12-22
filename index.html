@@ -234,15 +234,15 @@ function addRound(){
  document.getElementById("roundTotal").innerText=
  total+" امتیاز";
 
- if(surTotal===0 && total!==20){
-  alert("❌ بدون سور، مجموع این دست حتماً باید دقیقاً ۲۰ باشد.");
+if(surTotal===0 && total!==20){
+  alert("بدون سور، مجموع باید دقیقاً ۲۰ باشد.");
   return;
- }
+}
 
- if(surTotal>0 && total<10){
-  alert("❌ وقتی سور وجود دارد، مجموع دست نباید کمتر از ۱۰ باشد.");
+if(surTotal>0 && total<20){
+  alert("با سور، مجموع باید حداقل ۲۰ باشد.");
   return;
- }
+}
 
  rounds.push({
   data:data.map(x=>({...x}))
